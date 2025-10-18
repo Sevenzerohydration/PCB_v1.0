@@ -1,0 +1,31 @@
+#include "system.h"
+#include "drivers/i2c_bus.h"
+#include "services/net_if.h"
+#include "services/storage.h"
+#include "drivers/flowmeter.h"
+// … include other drivers
+
+int main(void) {
+    HAL_Init();
+    SystemClock_Config();
+    MX_GPIO_Init();
+    MX_I2C1_Init();
+    MX_USART1_UART_Init();
+    // Initialize drivers
+    INA219_Init();
+    ADS1115_Init();
+    DS18B20_Init();
+    FlowMeter_Init();
+    MQTT_ClientInit();
+    Storage_Init();
+    // … init other subsystems
+
+    // Main loop
+    while (1) {
+        NetIF_Process();           // ethernet / LTE
+        Storage_Process();         // log & fs tasks
+        FlowMeter_Update();        // compute flow rates
+        MQTT_ClientLoop();         // publish telemetry
+        HAL_Delay(10);
+    }
+}
